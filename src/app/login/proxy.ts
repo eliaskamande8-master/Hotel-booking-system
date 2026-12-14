@@ -3,10 +3,9 @@ import type { NextRequest } from "next/server";
 
 const PROTECTED_PATHS = ["/rooms", "/location"];
 
-export function middleware(req: NextRequest) {
+export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
-  // Check if the path is protected
   const isProtected = PROTECTED_PATHS.some(
     (path) => pathname === path || pathname.startsWith(path + "/")
   );
