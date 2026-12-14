@@ -2,134 +2,101 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Hotel, LogIn, MapPin, Bed, Menu, X, LogOut } from "lucide-react";
 import { useState, useEffect } from "react";
-
-const publicLinks = [{ href: "/", label: "Home", icon: Hotel }];
-const privateLinks = [
-  { href: "/rooms", label: "Rooms", icon: Bed },
-  { href: "/location", label: "Location", icon: MapPin },
-];
+import { Hotel, Bed, MapPin } from "lucide-react";
 
 export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
-  const [open, setOpen] = useState(false);
-  const [loggedIn, setLoggedIn] = useState(false);
+  const [userEmail, setUserEmail] = useState<string | null>(null);
 
-  // Read cookie on mount + whenever the route changes
   useEffect(() => {
-    const hasCookie = document.cookie.includes("hotel_session=");
-    setLoggedIn(hasCookie);
+    const match = document.cookie.match(/(?:^|;\s*)hotel_session=([^;]+)/);
+    setUserEmail(match ? decodeURIComponent(match[1]) : null);
   }, [pathname]);
 
   const handleLogout = () => {
     document.cookie = "hotel_session=; path=/; max-age=0";
-    setLoggedIn(false);
-    router.push("/");
+    setUserEmail(null);
+    router.push("/login");
     router.refresh();
   };
 
-  const links = loggedIn ? [...publicLinks, ...privateLinks] : publicLinks;
-
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-purple-700 via-pink-600 to-orange-500 shadow-lg">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          <Link href="/" className="flex items-center gap-2 text-white font-bold text-xl shrink-0">
-            <Hotel className="w-7 h-7" />
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-slate-900 text-white shadow-md border-b border-slate-800">
+      <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+        {/* Left: Brand + Horizontal Nav Links */}
+        <div className="flex items-center gap-8">
+          <Link href="/" className="flex items-center gap-2 font-bold text-xl">
+            <Hotel className="w-6 h-6 text-cyan-400" />
             <span>Grand Aurora</span>
           </Link>
 
-          <ul className="hidden md:flex items-center gap-1">
-            {links.map(({ href, label, icon: Icon }) => {
-              const active = pathname === href;
-              return (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-full font-medium whitespace-nowrap transition-all ${
-                      active ? "bg-white text-purple-700 shadow-md" : "text-white hover:bg-white/20"
-                    }`}
-                  >
-                    <Icon className="w-4 h-4" />
-                    {label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-
-          <div className="flex items-center gap-2">
-            {loggedIn ? (
-              <button
-                onClick={handleLogout}
-                className="hidden md:flex items-center gap-2 px-5 py-2 rounded-full font-semibold bg-white text-purple-700 hover:bg-yellow-300 transition-all shadow-md whitespace-nowrap"
-              >
-                <LogOut className="w-4 h-4" />
-                Logout
-              </button>
-            ) : (
-              <Link
-                href="/login"
-                className="hidden md:flex items-center gap-2 px-5 py-2 rounded-full font-semibold bg-white text-purple-700 hover:bg-yellow-300 transition-all shadow-md whitespace-nowrap"
-              >
-                <LogIn className="w-4 h-4" />
-                Login
-              </Link>
-            )}
-
-            <button
-              onClick={() => setOpen(!open)}
-              className="md:hidden p-2 rounded-lg text-white hover:bg-white/20"
-              aria-label="Toggle menu"
+          <div className="flex items-center gap-6 text-sm font-medium">
+            <Link
+              href="/"
+              className={`hover:text-cyan-400 transition ${
+                pathname === "/" ? "text-cyan-400 font-semibold" : "text-gray-200"
+              }`}
             >
-              {open ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
+              Home
+            </Link>
+
+            {userEmail && (
+              <>
+                <Link
+                  href="/rooms"
+                  className={`hover:text-cyan-400 transition ${
+                    pathname === "/rooms" ? "text-cyan-400 font-semibold" : "text-gray-200"
+                  }`}
+                >
+                  Rooms
+                </Link>
+                <Link
+                  href="/location"
+                  className={`hover:text-cyan-400 transition ${
+                    pathname === "/location" ? "text-cyan-400 font-semibold" : "text-gray-200"
+                  }`}
+                >
+                  Location
+                </Link>
+              </>
+            )}
           </div>
         </div>
 
-        {open && (
-          <ul className="md:hidden pb-4 space-y-1">
-            {links.map(({ href, label, icon: Icon }) => {
-              const active = pathname === href;
-              return (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    onClick={() => setOpen(false)}
-                    className={`flex items-center gap-2 px-4 py-3 rounded-lg font-medium transition ${
-                      active ? "bg-white text-purple-700" : "text-white hover:bg-white/20"
-                    }`}
-                  >
-                    <Icon className="w-4 h-4" />
-                    {label}
-                  </Link>
-                </li>
-              );
-            })}
-            <li>
-              {loggedIn ? (
-                <button
-                  onClick={() => { setOpen(false); handleLogout(); }}
-                  className="w-full flex items-center gap-2 px-4 py-3 rounded-lg font-semibold bg-white text-purple-700"
-                >
-                  <LogOut className="w-4 h-4" />
-                  Logout
-                </button>
-              ) : (
-                <Link
-                  href="/login"
-                  onClick={() => setOpen(false)}
-                  className="flex items-center gap-2 px-4 py-3 rounded-lg font-semibold bg-white text-purple-700"
-                >
-                  <LogIn className="w-4 h-4" />
-                  Login
-                </Link>
-              )}
-            </li>
-          </ul>
-        )}
+        {/* Right: Auth controls */}
+        <div className="flex items-center gap-4 text-sm">
+          {userEmail ? (
+            <>
+              <span className="flex items-center gap-1.5 text-gray-200">
+                <span className="w-4 h-4 rounded-full bg-cyan-500/20 border border-cyan-400 inline-block" />
+                {userEmail}
+              </span>
+              <button
+                onClick={handleLogout}
+                className="bg-red-500 hover:bg-red-600 text-white font-semibold px-4 py-1.5 rounded-lg transition"
+              >
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="text-gray-200 hover:text-cyan-400 font-medium transition"
+              >
+                Login
+              </Link>
+              <Link
+                href="/login"
+                className="text-gray-200 hover:text-cyan-400 font-medium transition"
+              >
+                Register
+              </Link>
+            </>
+          )}
+        </div>
       </div>
     </nav>
   );

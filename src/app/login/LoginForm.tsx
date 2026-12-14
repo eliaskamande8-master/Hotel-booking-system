@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { LogIn, Mail, Lock } from "lucide-react";
+import Link from "next/link";
 
 export default function LoginForm() {
   const router = useRouter();
@@ -15,88 +15,78 @@ export default function LoginForm() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setError("");
 
-    if (!email || !password) {
-      setError("Please fill in all fields");
+    const validAdmin = email === "admin@hotel.com" && password === "admin123";
+    const validUser = email === "user@hotel.com" && password === "user123";
+
+    if (!validAdmin && !validUser) {
+      setError("Invalid credentials. Use the demo accounts below.");
       return;
     }
-    if (password.length < 4) {
-      setError("Password must be at least 4 characters");
-      return;
-    }
 
-    // Demo auth — sets a 24h cookie. Replace with real auth later.
-    document.cookie = "hotel_session=guest; path=/; max-age=86400";
+    // Save session cookie (24 hours)
+    document.cookie = `hotel_session=${encodeURIComponent(email)}; path=/; max-age=86400`;
     router.push(from);
     router.refresh();
   };
 
   return (
     <section
-      className="min-h-[calc(100vh-4rem)] flex items-center justify-center bg-cover bg-center px-6"
+      className="min-h-[calc(100vh-4rem)] flex items-center justify-center bg-cover bg-center px-4 py-10"
       style={{
         backgroundImage:
-          "linear-gradient(rgba(15,23,42,0.8), rgba(147,51,234,0.7)), url('https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=1600')",
+          "linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)), url('https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1600')",
       }}
     >
-      <div className="bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl p-8 w-full max-w-md">
-        <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-r from-purple-600 to-pink-500 mb-4">
-            <LogIn className="w-8 h-8 text-white" />
-          </div>
-          <h1 className="text-3xl font-extrabold text-gray-800">Welcome Back</h1>
-          <p className="text-gray-500 mt-1">Login to book your stay</p>
-        </div>
+      <div className="bg-white/90 backdrop-blur-md rounded-2xl shadow-2xl p-8 w-full max-w-md text-center">
+        <h1 className="text-3xl font-extrabold text-gray-900 mb-6">
+          Welcome Back
+        </h1>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Email
-            </label>
-            <div className="relative">
-              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
-              />
-            </div>
-          </div>
+        <form onSubmit={handleSubmit} className="space-y-4 text-left">
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="user@hotel.com"
+            className="w-full px-4 py-3 rounded-lg bg-sky-50 border border-sky-200 text-gray-800 focus:outline-none focus:ring-2 focus:ring-cyan-400"
+            required
+          />
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Password
-            </label>
-            <div className="relative">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none"
-              />
-            </div>
-          </div>
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="••••••"
+            className="w-full px-4 py-3 rounded-lg bg-sky-50 border border-sky-200 text-gray-800 focus:outline-none focus:ring-2 focus:ring-cyan-400"
+            required
+          />
 
-          {error && <p className="text-red-500 text-sm">{error}</p>}
+          {error && (
+            <p className="text-red-500 text-sm font-medium text-center">{error}</p>
+          )}
 
           <button
             type="submit"
-            className="w-full py-3 rounded-lg font-bold text-white bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 hover:opacity-90 transition shadow-lg"
+            className="w-full py-3 rounded-lg font-bold text-white bg-gradient-to-r from-sky-400 to-cyan-400 hover:from-sky-500 hover:to-cyan-500 transition shadow-md"
           >
-            Sign In
+            Login
           </button>
         </form>
 
-        <p className="text-center text-sm text-gray-500 mt-6">
+        <p className="text-sm text-gray-600 mt-5">
           No account?{" "}
-          <span className="text-purple-600 font-semibold cursor-pointer">
-            Sign up
-          </span>
+          <Link href="/login" className="text-sky-600 font-semibold hover:underline">
+            Register here
+          </Link>
         </p>
+
+        <div className="mt-6 bg-white/80 border border-gray-200 rounded-xl p-4 text-xs text-gray-600 space-y-1">
+          <p className="font-bold text-gray-800 text-sm">Demo Accounts:</p>
+          <p>Admin: admin@hotel.com / admin123</p>
+          <p>User: user@hotel.com / user123</p>
+        </div>
       </div>
     </section>
   );

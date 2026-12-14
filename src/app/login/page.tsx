@@ -5,7 +5,7 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center text-white bg-gradient-to-br from-purple-700 to-pink-600">
+        <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center text-white bg-slate-900">
           Loading...
         </div>
       }
